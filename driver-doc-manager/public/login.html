@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirish - SILK ROAD SAFETY Hujjat Tahlili</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-container">
+
+  <div class="login-card">
+    <!-- Glowing background elements for visual wow -->
+    <div class="glow-orb gold"></div>
+    <div class="glow-orb dark-blue"></div>
+
+    <div class="login-header">
+      <div class="login-logo">
+        <i class="fa-solid fa-truck-fast"></i>
+        <span>SILK ROAD <span class="accent-text">SAFETY</span></span>
+      </div>
+      <p class="login-subtitle">Logistika va haydovchilar hujjatlarini boshqarish portaliga xavfsiz kirish</p>
+    </div>
+
+    <div class="error-message" id="loginError">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span id="errorText">Kod noto'g'ri</span>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="securityCode" class="form-label">Tizimning Xavfsizlik Kodi (Master Access Code)</label>
+        <div class="input-wrapper">
+          <input type="password" id="securityCode" class="form-input" placeholder="Xavfsizlik kodini kiriting" required autocomplete="current-password">
+          <i class="fa-solid fa-key"></i>
+          <button type="button" id="toggleCodeBtn" class="toggle-password-btn" title="Kodni ko'rsatish/yashirish">
+            <i class="fa-regular fa-eye" id="toggleIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="loginBtn">
+        <span>Tizimni ochish</span>
+        <i class="fa-solid fa-lock-open"></i>
+      </button>
+    </form>
+
+    <div class="login-footer text-center">
+      <p style="margin-bottom: 6px;"><i class="fa-solid fa-circle-info" style="color: var(--warning);"></i> <strong>Dastlabki kirish:</strong></p>
+      <p>Standart xavfsizlik kodi: <strong class="badge-code">SILKROAD</strong></p>
+      <p style="font-size: 11px; margin-top: 10px; opacity: 0.7;">Tizim 100% xavfsiz. Barcha ma'lumotlar brauzerda shifrlangan holatda (AES-GCM) saqlanadi.</p>
+    </div>
+  </div>
+
+  <script src="js/database.js"></script>
+  <script>
+    // Redirect if already authenticated in this session
+    if (safeSession.getItem('silk_road_session_code')) {
+      window.location.href = 'index.html';
+    }
+
+    const form = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const errorText = document.getElementById('errorText');
+    const loginBtn = document.getElementById('loginBtn');
+    const securityCodeInput = document.getElementById('securityCode');
+    const toggleCodeBtn = document.getElementById('toggleCodeBtn');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    // Toggle code visibility
+    toggleCodeBtn.addEventListener('click', () => {
+      if (securityCodeInput.type === 'password') {
+        securityCodeInput.type = 'text';
+        toggleIcon.className = 'fa-regular fa-eye-slash';
+      } else {
+        securityCodeInput.type = 'password';
+        toggleIcon.className = 'fa-regular fa-eye';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.style.display = 'none';
+      
+      const code = securityCodeInput.value.trim();
+
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<span>Shifrdan yechilmoqda...</span> <i class="fa-solid fa-spinner fa-spin"></i>';
+
+      try {
+        const result = await api.login(code);
+        if (result.success) {
+          safeSession.setItem('silk_road_session_code', result.code);
+          window.location.href = 'index.html';
+        }
+      } catch (err) {
+        loginError.style.display = 'flex';
+        errorText.textContent = err.message;
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<span>Tizimni ochish</span> <i class="fa-solid fa-lock-open"></i>';
+      }
+    });
+  </script>
+</body>
+</html>

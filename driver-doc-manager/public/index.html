@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SILK ROAD SAFETY - Hujjatlarni Boshqarish Tizimi</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Main Header -->
+  <header class="main-header flex justify-between align-center">
+    <div class="logo">
+      <i class="fa-solid fa-truck-fast"></i>
+      <span>SILK ROAD <span class="accent-text">SAFETY</span></span>
+    </div>
+    
+    <div class="user-profile-header">
+      <div class="user-info-text">
+        <div class="user-name">Logistika Nazorati</div>
+        <span class="user-role-badge"><i class="fa-solid fa-shield-halved"></i> Xavfsiz Tizim</span>
+      </div>
+      
+      <button class="header-btn" id="changeCodeBtn" title="Xavfsizlik kodini o'zgartirish">
+        <i class="fa-solid fa-key"></i>
+        <span>Kodni o'zgartirish</span>
+      </button>
+
+      <button class="logout-btn" id="logoutBtn">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Tizimdan chiqish</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dashboard Main Container -->
+  <main class="dashboard-container">
+    
+    <!-- Stats Counters -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon primary">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-details">
+          <h3 id="statTotalDrivers">0</h3>
+          <p>Jami Haydovchilar</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon danger">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="stat-details">
+          <h3 id="statExpiredDocs">0</h3>
+          <p>Muddati O'tgan</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon warning">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="stat-details">
+          <h3 id="statWarningDocs">0</h3>
+          <p>Kam Qolgan (<30 kun)</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <i class="fa-solid fa-building"></i>
+        </div>
+        <div class="stat-details">
+          <h3 id="statActiveCompanies">0</h3>
+          <p>Kompaniyalar</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Level Navigation Tabs -->
+    <div class="dashboard-nav-tabs">
+      <button class="nav-tab-btn active" id="navDriversTab">
+        <i class="fa-solid fa-users-gear"></i>
+        <span>Haydovchilar Boshqaruvi</span>
+      </button>
+      <button class="nav-tab-btn" id="navCompaniesTab">
+        <i class="fa-solid fa-city"></i>
+        <span>Kompaniyalar Boshqaruvi</span>
+      </button>
+    </div>
+
+    <!-- DRIVERS SECTION -->
+    <div id="driversSection" class="dashboard-section active">
+      <!-- Main Two-Column Layout -->
+      <div class="dashboard-layout">
+        <!-- Main Content Panel (Table & Filters) -->
+        <div class="main-panel">
+          
+          <!-- Action & Filter Bar -->
+          <div class="action-bar">
+            <div class="filter-group">
+              <div class="search-wrapper">
+                <input type="text" id="searchDriver" class="search-input" placeholder="Haydovchi ismini qidiring...">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </div>
+              
+              <select id="filterCompany" class="select-input">
+                <option value="">Barcha Kompaniyalar</option>
+              </select>
+
+              <select id="filterStatus" class="select-input">
+                <option value="">Barcha Holatlar</option>
+                <option value="expired">Muddati O'tganlar bor</option>
+                <option value="warning">Kam vaqti qolganlar bor</option>
+                <option value="active">Hammasi faol</option>
+              </select>
+            </div>
+
+            <div class="btn-action-group">
+              <button id="addCompanyTriggerBtn" class="btn btn-secondary">
+                <i class="fa-solid fa-plus"></i>
+                <span>Kompaniya</span>
+              </button>
+              
+              <button id="addDriverBtn" class="btn btn-primary">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Yangi Haydovchi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Drivers Table Card -->
+          <div class="table-container">
+            <table class="responsive-table">
+              <thead>
+                <tr>
+                  <th>Haydovchi va Texnika</th>
+                  <th>Kompaniya</th>
+                  <th>Muhim Hujjatlar Holati (CDL / Reg / Med / Insp)</th>
+                  <th style="width: 140px; text-align: center;">Amallar</th>
+                </tr>
+              </thead>
+              <tbody id="driversTableBody">
+                <!-- Dynamic rows generated by app.js -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+        <!-- Notifications Panel (Sidebar) -->
+        <div class="sidebar-panel">
+          <div class="sidebar-header">
+            <i class="fa-solid fa-bell-ring fa-bounce text-warning"></i>
+            <h2>Bildirishnomalar (Ogohlantirishlar)</h2>
+          </div>
+          <p class="sidebar-desc">Hujjat amal qilish muddati yaqinlashayotgan yoki o'tgan haydovchilar ro'yxati</p>
+          
+          <div class="notification-list" id="notificationList">
+            <!-- Dynamic notification cards generated by app.js -->
+            <div class="empty-notifications">
+              <i class="fa-solid fa-shield-check text-success"></i>
+              <p>Barcha hujjatlar xavfsiz holatda. Muddati yaqinlashgan hujjatlar yo'q!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPANIES SECTION -->
+    <div id="companiesSection" class="dashboard-section">
+      <div class="companies-layout">
+        <!-- Action & Filter Bar for Companies -->
+        <div class="action-bar flex justify-between align-center">
+          <div class="filter-group">
+            <div class="search-wrapper">
+              <input type="text" id="searchCompany" class="search-input" placeholder="Kompaniya nomini qidiring...">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </div>
+          </div>
+          
+          <button id="addCompanyTriggerBtn2" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i>
+            <span>Yangi Kompaniya Qo'shish</span>
+          </button>
+        </div>
+
+        <!-- Companies Cards Grid -->
+        <div class="companies-grid" id="companiesGrid">
+          <!-- Dynamic cards will go here -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- DRIVER ADD/EDIT MODAL (TABS LAYOUT) -->
+  <div class="modal-overlay" id="driverModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Yangi Haydovchi Qo'shish</h3>
+        <button class="close-modal-btn" id="closeDriverModalBtn">&times;</button>
+      </div>
+      
+      <!-- Tabs Header -->
+      <div class="modal-tabs">
+        <button type="button" class="tab-btn active" data-tab="tab-personal">Personal Info</button>
+        <button type="button" class="tab-btn" data-tab="tab-critical">Muhim Hujjatlar</button>
+        <button type="button" class="tab-btn" data-tab="tab-permits">Ruxsatnomalar (2-8)</button>
+        <button type="button" class="tab-btn" data-tab="tab-other">Boshqa Hujjatlar (10-17)</button>
+      </div>
+
+      <form id="driverForm">
+        <input type="hidden" id="driverIdField">
+        
+        <div class="modal-body">
+          
+          <!-- TAB 1: Personal Info -->
+          <div class="tab-content active" id="tab-personal">
+            <div class="form-grid">
+              <div class="form-group form-grid-full">
+                <label for="driverNameField" class="form-label">Foydalanuvchi (Haydovchi) F.I.Sh *</label>
+                <div class="input-wrapper">
+                  <input type="text" id="driverNameField" class="form-input" placeholder="Masalan: Davron Karimov" required>
+                  <i class="fa-solid fa-user"></i>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="driverCompanyField" class="form-label">Kompaniya *</label>
+                <div class="select-wrapper">
+                  <select id="driverCompanyField" class="select-input" style="width:100%;">
+                    <!-- Dynamically populated -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="driverTruckField" class="form-label">Truck (Yuk mashina raqami)</label>
+                <div class="input-wrapper">
+                  <input type="text" id="driverTruckField" class="form-input" placeholder="Masalan: Truck 707">
+                  <i class="fa-solid fa-truck"></i>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="driverPhoneField" class="form-label">Telefon raqam</label>
+                <div class="input-wrapper">
+                  <input type="text" id="driverPhoneField" class="form-input" placeholder="+998 90 123 45 67">
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="driverEmailField" class="form-label">Email manzil</label>
+                <div class="input-wrapper">
+                  <input type="email" id="driverEmailField" class="form-input" placeholder="driver@silkroad.com">
+                  <i class="fa-solid fa-envelope"></i>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="driverHiringDateField" class="form-label">Ishga olingan sana</label>
+                <div class="input-wrapper">
+                  <input type="date" id="driverHiringDateField" class="form-input">
+                  <i class="fa-solid fa-calendar-plus"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Critical Expiry Docs -->
+          <div class="tab-content" id="tab-critical">
+            <p class="tab-help-text">Bu hujjatlar amal qilish muddati tugashiga qarab bildirishnoma panelida ogohlantirish beradi.</p>
+            
+            <!-- CDL -->
+            <div class="doc-form-card">
+              <h4>CDL (Commercial Driver's License)</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Hujjat raqami</label>
+                  <input type="text" id="doc_cdl_num" class="form-input" placeholder="CDL raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash muddati (Expiry)</label>
+                  <input type="date" id="doc_cdl_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_cdl_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Truck Registration -->
+            <div class="doc-form-card">
+              <h4>1. Truck Registration (IRP Cab Card)</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Hujjat raqami</label>
+                  <input type="text" id="doc_truck_reg_num" class="form-input" placeholder="Registration raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash muddati (Expiry)</label>
+                  <input type="date" id="doc_truck_reg_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_truck_reg_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Medical Examiner Certificate -->
+            <div class="doc-form-card">
+              <h4>12. Medical Examiners Certificate</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Hujjat raqami</label>
+                  <input type="text" id="doc_medical_num" class="form-input" placeholder="Med Card raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash muddati (Expiry)</label>
+                  <input type="date" id="doc_medical_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_medical_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Truck Annual Inspection -->
+            <div class="doc-form-card">
+              <h4>9. Truck Annual Inspection</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Hujjat raqami</label>
+                  <input type="text" id="doc_annual_num" class="form-input" placeholder="Inspection raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash muddati (Expiry)</label>
+                  <input type="date" id="doc_annual_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_annual_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Permits & Certificates (2-8) -->
+          <div class="tab-content" id="tab-permits">
+            <!-- COI -->
+            <div class="doc-form-card">
+              <h4>2. Certificate of Insurance (bobtail and cargo)</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Polis raqami</label>
+                  <input type="text" id="doc_coi_num" class="form-input" placeholder="Polis raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Muddati (ixtiyoriy)</label>
+                  <input type="date" id="doc_coi_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_coi_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- IFTA -->
+            <div class="doc-form-card">
+              <h4>3. IFTA Certificate/License</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Litsenziya raqami</label>
+                  <input type="text" id="doc_ifta_num" class="form-input" placeholder="IFTA raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash muddati</label>
+                  <input type="date" id="doc_ifta_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_ifta_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- MC Authority -->
+            <div class="doc-form-card">
+              <h4>4. MC Authority</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">MC / USDOT raqami</label>
+                  <input type="text" id="doc_mc_num" class="form-input" placeholder="MC raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_mc_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- KYU -->
+            <div class="doc-form-card">
+              <h4>5. Kentucky License (KYU)</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">KYU raqami</label>
+                  <input type="text" id="doc_kyu_num" class="form-input" placeholder="KYU raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_kyu_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- NY HUT -->
+            <div class="doc-form-card">
+              <h4>6. New York HUT Permit</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Permit raqami</label>
+                  <input type="text" id="doc_ny_hut_num" class="form-input" placeholder="NY HUT raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tugash muddati</label>
+                  <input type="date" id="doc_ny_hut_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_ny_hut_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- NM Permit -->
+            <div class="doc-form-card">
+              <h4>7. New Mexico Permit</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Permit raqami</label>
+                  <input type="text" id="doc_nm_num" class="form-input" placeholder="NM Permit raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_nm_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- CT Permit -->
+            <div class="doc-form-card">
+              <h4>8. CT Permit</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Permit raqami</label>
+                  <input type="text" id="doc_ct_num" class="form-input" placeholder="CT Permit raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_ct_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: Other Documents (10-17) -->
+          <div class="tab-content" id="tab-other">
+            <!-- Lease Agreement -->
+            <div class="doc-form-card">
+              <h4>10. Lease Agreement (If it is available)</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Shartnoma raqami / Tafsilotlar</label>
+                  <input type="text" id="doc_lease_num" class="form-input" placeholder="Kelishuv tafsiloti">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_lease_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Drug Test -->
+            <div class="doc-form-card">
+              <h4>11. Drug Test Receipt/Result</h4>
+              <div class="doc-form-row-three">
+                <div class="form-group">
+                  <label class="form-label">Test natija raqami</label>
+                  <input type="text" id="doc_drug_num" class="form-input" placeholder="Test raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Topshirilgan / Expiry sana</label>
+                  <input type="date" id="doc_drug_expiry" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_drug_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- ELD Manual -->
+            <div class="doc-form-card">
+              <h4>13. US Fast ELD Manual</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Yo'riqnoma versiyasi / Holati</label>
+                  <input type="text" id="doc_eld_num" class="form-input" placeholder="Masalan: V1.4">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_eld_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accident Kit -->
+            <div class="doc-form-card">
+              <h4>14. Accident Kit, Report</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Kit raqami / Izoh</label>
+                  <input type="text" id="doc_accident_num" class="form-input" placeholder="Kit raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_accident_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty Trailer Delivery Receipt -->
+            <div class="doc-form-card">
+              <h4>15. Empty Trailer Delivery Receipt</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Kvitansiya raqami</label>
+                  <input type="text" id="doc_trailer_num" class="form-input" placeholder="Receipt raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_trailer_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- DVIR -->
+            <div class="doc-form-card">
+              <h4>16. Driver's Daily Vehicle Inspection Report</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Hisobot raqami</label>
+                  <input type="text" id="doc_dvir_num" class="form-input" placeholder="Hisobot raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_dvir_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Paper Log Book -->
+            <div class="doc-form-card">
+              <h4>17. Paper Log Book</h4>
+              <div class="doc-form-row-two">
+                <div class="form-group">
+                  <label class="form-label">Kitob raqami / Holati</label>
+                  <input type="text" id="doc_paper_log_num" class="form-input" placeholder="Log Book raqami">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Holati</label>
+                  <select id="doc_paper_log_status" class="select-input">
+                    <option value="Mavjud">Mavjud</option>
+                    <option value="Mavjud emas">Mavjud emas</option>
+                    <option value="Kutilmoqda">Kutilmoqda</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelDriverModalBtn" style="width: auto;">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DETAILED VIEW MODAL (17+1 DOCUMENTS SUMMARY) -->
+  <div class="modal-overlay" id="driverDetailModal">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h3 id="detailModalTitle">Haydovchi Hujjatlari Tafsiloti</h3>
+        <button class="close-modal-btn" id="closeDetailModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Profile Header -->
+        <div class="detail-profile-header">
+          <div class="detail-avatar">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="detail-info">
+            <h2 id="detailDriverName">Yuklanmoqda...</h2>
+            <div class="detail-metadata">
+              <span><i class="fa-solid fa-building"></i> Kompaniya: <strong id="detailDriverCompany">-</strong></span>
+              <span><i class="fa-solid fa-truck"></i> Yuk mashina: <strong id="detailDriverTruck">-</strong></span>
+              <span><i class="fa-solid fa-calendar"></i> Ishga olingan: <strong id="detailDriverHiringDate">-</strong></span>
+            </div>
+            <div class="detail-contacts">
+              <span><i class="fa-solid fa-phone"></i> Tel: <span id="detailDriverPhone">-</span></span>
+              <span><i class="fa-solid fa-envelope"></i> Email: <span id="detailDriverEmail">-</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 17 Documents Detailed Status Table -->
+        <div class="detail-docs-container">
+          <h4 class="section-title"><i class="fa-solid fa-folder-open"></i> Hujjatlar ro'yxati va holati</h4>
+          <div class="detail-docs-table-wrapper">
+            <table class="detail-docs-table">
+              <thead>
+                <tr>
+                  <th>Hujjat Nomi</th>
+                  <th>Hujjat Raqami / Kod</th>
+                  <th>Amal qilish muddati (Expiry)</th>
+                  <th style="width: 130px; text-align: center;">Holat</th>
+                </tr>
+              </thead>
+              <tbody id="detailDocsTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="closeDetailModalBtn2" style="width: auto;">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY CODE ROTATION MODAL -->
+  <div class="modal-overlay" id="securityModal">
+    <div class="modal-content" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3>Xavfsizlik Kodini O'zgartirish</h3>
+        <button class="close-modal-btn" id="closeSecurityModalBtn">&times;</button>
+      </div>
+      <form id="securityForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="currentCodeField" class="form-label">Hozirgi Xavfsizlik Kodi</label>
+            <div class="input-wrapper">
+              <input type="password" id="currentCodeField" class="form-input" required placeholder="Hozirgi kod">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="newCodeField" class="form-label">Yangi Xavfsizlik Kodi</label>
+            <div class="input-wrapper">
+              <input type="password" id="newCodeField" class="form-input" required placeholder="Kamida 4 ta belgi">
+              <i class="fa-solid fa-key"></i>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmNewCodeField" class="form-label">Yangi Kodni Tasdiqlash</label>
+            <div class="input-wrapper">
+              <input type="password" id="confirmNewCodeField" class="form-input" required placeholder="Kodni qayta kiriting">
+              <i class="fa-solid fa-check-double"></i>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelSecurityModalBtn" style="width: auto;">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- COMPANY ADD MODAL -->
+  <div class="modal-overlay" id="companyModal">
+    <div class="modal-content" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3>Kompaniya Qo'shish</h3>
+        <button class="close-modal-btn" id="closeCompanyModalBtn">&times;</button>
+      </div>
+      <form id="companyForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="companyNameField" class="form-label">Kompaniya Nomi *</label>
+            <div class="input-wrapper">
+              <input type="text" id="companyNameField" class="form-input" placeholder="Masalan: Silk Road Carrier LLC" required>
+              <i class="fa-solid fa-building"></i>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelCompanyModalBtn" style="width: auto;">Bekor qilish</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Qo'shish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification container -->
+  <div class="toast" id="toastNotification">
+    <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+    <span id="toastMessage">Amaliyot muvaffaqiyatli bajarildi!</span>
+  </div>
+
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
